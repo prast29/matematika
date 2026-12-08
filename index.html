@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Math Skill Challenge — Elementary Arithmetic Game</title>
+    <meta
+      name="description"
+      content="Test your math skills and discover your math level! An interactive arithmetic game for elementary school students."
+    />
+    <meta property="og:title" content="Math Skill Challenge" />
+    <meta
+      property="og:description"
+      content="Test your math skills and discover your math level!"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <!-- Animated Educational Background Layer -->
+    <div id="bg-layer" class="bg-layer" aria-hidden="true"></div>
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Achievement Popup Toast Container -->
+    <div
+      id="toast-container"
+      class="toast-container"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- Top Navigation Bar (3-Zone Contract) -->
+    <header class="top-bar">
+      <button
+        type="button"
+        id="brand-home-btn"
+        class="brand-zone"
+        aria-label="Math Skill Challenge Home"
+      >
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="currentColor" />
+            <path
+              d="M11 13H17M14 10V16M20 13H26M11.5 21.5L16.5 26.5M16.5 21.5L11.5 26.5M20 22.5H26M20 25.5H26"
+              stroke="white"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-title">Math Skill Challenge</span>
+      </button>
+
+      <nav class="nav-zone" aria-label="Main Navigation">
+        <button type="button" class="nav-link active" data-view="home">
+          Play
+        </button>
+        <button type="button" class="nav-link" data-view="stats">
+          Statistics
+        </button>
+        <button type="button" class="nav-link" data-view="leaderboard">
+          Leaderboard
+        </button>
+        <button type="button" class="nav-link" data-view="achievements">
+          Achievements
+        </button>
+      </nav>
+
+      <div class="utility-zone">
+        <button
+          type="button"
+          id="sound-toggle-btn"
+          class="icon-btn"
+          aria-label="Mute sound effects"
+          title="Sound On/Off"
+        >
+          <span class="btn-icon" id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="btn-label" id="sound-label">Sound On</span>
+        </button>
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-btn"
+          aria-label="Switch to dark mode"
+          title="Light / Dark Mode"
+        >
+          <span class="btn-icon" id="theme-icon" aria-hidden="true">🌙</span>
+          <span class="btn-label" id="theme-label">Dark</span>
+        </button>
+        <button
+          type="button"
+          id="fullscreen-toggle-btn"
+          class="icon-btn icon-only-mobile"
+          aria-label="Toggle fullscreen"
+          title="Fullscreen"
+        >
+          <span class="btn-icon" id="fullscreen-icon" aria-hidden="true">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Application Shell -->
+    <main class="app-shell">
+      <!-- ==================== VIEW 1: HOME / SETTINGS ==================== -->
+      <section id="view-home" class="view active" aria-labelledby="home-heading">
+        <div class="home-layout">
+          <!-- Left Column: Hero & Quick Overview -->
+          <div class="hero-panel">
+            <div class="hero-illustration" aria-hidden="true">
+              <div class="hero-badge-cluster">
+                <span class="math-tile tile-add">+</span>
+                <span class="math-tile tile-sub">−</span>
+                <span class="math-tile tile-mul">×</span>
+                <span class="math-tile tile-div">÷</span>
+              </div>
+            </div>
+            <h1 id="home-heading" class="hero-title">
+              Math Skill Challenge
+            </h1>
+            <p class="hero-subtitle">
+              Test your math skills and discover your math level!
+            </p>
+            <p class="hero-body">
+              Pick your operation, choose a number range, and race the 5-second
+              clock. Earn skill badges from Beginner to Math Genius and climb
+              the classroom leaderboard.
+            </p>
+
+            <div class="hero-highlights">
+              <div class="highlight-item">
+                <span class="highlight-value">∞</span>
+                <span class="highlight-caption">Endless Mode</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-value">3–20s</span>
+                <span class="highlight-caption">Thinking Time</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-value">1→100+</span>
+                <span class="highlight-caption">Gradual Level</span>
+              </div>
+              <div class="highlight-item">
+                <span class="highlight-value">20</span>
+                <span class="highlight-caption">Achievements</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Game Setup Card -->
+          <form id="game-setup-form" class="setup-card" novalidate>
+            <div class="card-header">
+              <h2 class="card-title">Game Settings</h2>
+              <span class="card-meta">Configure before starting</span>
+            </div>
+
+            <!-- 1. Player Name -->
+            <div class="form-group">
+              <label for="player-name-input" class="form-label">
+                Player Name:
+              </label>
+              <input
+                type="text"
+                id="player-name-input"
+                class="text-input"
+                placeholder="Enter your name (e.g., Maya)"
+                maxlength="24"
+                autocomplete="name"
+                required
+              />
+              <p id="name-error" class="field-error" role="alert" hidden>
+                Please enter your name so we can save your score!
+              </p>
+            </div>
+
+            <!-- 2. Math Operation -->
+            <div class="form-group">
+              <span class="form-label" id="operation-label">Math Operation</span>
+              <div
+                class="option-grid operation-grid"
+                role="radiogroup"
+                aria-labelledby="operation-label"
+              >
+                <button
+                  type="button"
+                  class="choice-card selected"
+                  data-operation="addition"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  <span class="choice-emoji" aria-hidden="true">➕</span>
+                  <span class="choice-text">Addition</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-operation="subtraction"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-emoji" aria-hidden="true">➖</span>
+                  <span class="choice-text">Subtraction</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-operation="multiplication"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-emoji" aria-hidden="true">✖</span>
+                  <span class="choice-text">Multiplication</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-operation="division"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-emoji" aria-hidden="true">➗</span>
+                  <span class="choice-text">Division</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card choice-wide"
+                  data-operation="mixed"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-emoji" aria-hidden="true">🎲</span>
+                  <span class="choice-text">Mixed (Random)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Difficulty Level -->
+            <div class="form-group">
+              <span class="form-label" id="difficulty-label">Difficulty Level</span>
+              <div
+                class="option-grid difficulty-grid"
+                role="radiogroup"
+                aria-labelledby="difficulty-label"
+              >
+                <button
+                  type="button"
+                  class="choice-card choice-wide selected"
+                  data-difficulty="progressive"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  <span class="choice-title">📈 Progressive (Easy → Expert)</span>
+                  <span class="choice-sub">Starts easy and gradually gets harder</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-difficulty="easy"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-title">Easy</span>
+                  <span class="choice-sub">Numbers 1–10</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-difficulty="medium"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-title">Medium</span>
+                  <span class="choice-sub">Numbers 1–20</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-difficulty="hard"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-title">Hard</span>
+                  <span class="choice-sub">Numbers 1–50</span>
+                </button>
+                <button
+                  type="button"
+                  class="choice-card"
+                  data-difficulty="expert"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <span class="choice-title">Expert</span>
+                  <span class="choice-sub">Numbers 1–100</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. Number of Questions & 5. Thinking Time -->
+            <div class="form-row-split">
+              <div class="form-group">
+                <label for="question-count-select" class="form-label">
+                  Number of Questions
+                </label>
+                <select id="question-count-select" class="select-input">
+                  <option value="endless" selected>∞ Endless (Until Mistake)</option>
+                  <option value="10">10 Questions</option>
+                  <option value="20">20 Questions</option>
+                  <option value="30">30 Questions</option>
+                  <option value="50">50 Questions</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="thinking-time-select" class="form-label">
+                  Thinking Time
+                </label>
+                <select id="thinking-time-select" class="select-input">
+                  <option value="3">3 seconds (Fast)</option>
+                  <option value="5" selected>5 seconds (Standard)</option>
+                  <option value="8">8 seconds (Relaxed)</option>
+                  <option value="10">10 seconds (Easy Pace)</option>
+                  <option value="15">15 seconds (Practice)</option>
+                  <option value="20">20 seconds (Extra Time)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="start-game-btn" class="primary-cta">
+              <span>Start Challenge</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: GAMEPLAY ==================== -->
+      <section id="view-game" class="view" aria-label="Math Gameplay">
+        <!-- Top Gameplay Controls & Progress -->
+        <div class="game-topbar">
+          <div class="progress-block">
+            <div class="progress-text-row">
+              <span id="game-player-meta" class="game-player-meta"></span>
+              <div class="progress-right-meta">
+                <span id="tier-indicator" class="tier-indicator">Level: Easy (1–10)</span>
+                <span aria-hidden="true">·</span>
+                <span id="question-counter" class="question-counter">
+                  Question #1
+                </span>
+              </div>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="10"
+              id="progress-bar-container"
+            >
+              <div id="progress-bar-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="game-actions">
+            <button type="button" id="pause-btn" class="secondary-btn">
+              ⏸ Pause
+            </button>
+            <button type="button" id="restart-btn" class="secondary-btn">
+              ↻ Restart
+            </button>
+            <button type="button" id="quit-btn" class="secondary-btn danger-ghost">
+              ✕ Home
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Statistics Strip (Always Visible) -->
+        <div class="live-stats-grid" aria-label="Live Statistics">
+          <div class="stat-box">
+            <span class="stat-label">Correct Answers</span>
+            <span id="live-correct" class="stat-value text-success">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Wrong Answers</span>
+            <span id="live-wrong" class="stat-value text-danger">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Accuracy %</span>
+            <span id="live-accuracy" class="stat-value">100%</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Current Score</span>
+            <span id="live-score" class="stat-value text-accent">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Remaining Questions</span>
+            <span id="live-remaining-q" class="stat-value">10</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Remaining Time</span>
+            <span id="live-remaining-t" class="stat-value">5s</span>
+          </div>
+        </div>
+
+        <!-- Main Play Stage -->
+        <div class="play-stage">
+          <!-- Circular Timer -->
+          <div class="timer-wrapper" aria-live="off">
+            <svg class="circular-timer" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="timer-track" cx="60" cy="60" r="52" />
+              <circle
+                id="timer-progress-ring"
+                class="timer-progress"
+                cx="60"
+                cy="60"
+                r="52"
+              />
+            </svg>
+            <div id="timer-number" class="timer-number">5</div>
+          </div>
+
+          <!-- Question Expression -->
+          <div id="question-card" class="question-card">
+            <div id="question-expression" class="question-expression">
+              7 × 8 = ?
+            </div>
+
+            <form id="answer-form" class="answer-form" autocomplete="off">
+              <label for="answer-input" class="sr-only">Your Answer</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                id="answer-input"
+                class="answer-input"
+                placeholder="?"
+                aria-label="Type your math answer"
+              />
+              <button type="submit" id="submit-answer-btn" class="submit-btn">
+                Submit
+              </button>
+            </form>
+
+            <!-- Feedback Banner -->
+            <div
+              id="feedback-banner"
+              class="feedback-banner"
+              role="status"
+              aria-live="assertive"
+              hidden
+            >
+              <span id="feedback-icon" class="feedback-icon" aria-hidden="true"></span>
+              <div class="feedback-text-wrap">
+                <div id="feedback-title" class="feedback-title"></div>
+                <div id="feedback-detail" class="feedback-detail"></div>
+              </div>
+            </div>
+
+            <!-- Touch-Friendly Quick Keypad -->
+            <div class="numpad" aria-label="On-screen number pad">
+              <button type="button" class="numpad-key" data-key="1">1</button>
+              <button type="button" class="numpad-key" data-key="2">2</button>
+              <button type="button" class="numpad-key" data-key="3">3</button>
+              <button type="button" class="numpad-key" data-key="4">4</button>
+              <button type="button" class="numpad-key" data-key="5">5</button>
+              <button type="button" class="numpad-key" data-key="6">6</button>
+              <button type="button" class="numpad-key" data-key="7">7</button>
+              <button type="button" class="numpad-key" data-key="8">8</button>
+              <button type="button" class="numpad-key" data-key="9">9</button>
+              <button
+                type="button"
+                class="numpad-key numpad-action"
+                data-key="clear"
+                aria-label="Clear answer"
+              >
+                Clear
+              </button>
+              <button type="button" class="numpad-key" data-key="0">0</button>
+              <button
+                type="button"
+                class="numpad-key numpad-action"
+                data-key="backspace"
+                aria-label="Backspace"
+              >
+                ⌫
+              </button>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="pause-overlay" class="pause-overlay" hidden>
+            <div class="pause-modal">
+              <div class="pause-emoji" aria-hidden="true">⏸</div>
+              <h2 class="pause-title">Game Paused</h2>
+              <p class="pause-desc">
+                Take a quick breather! Your timer and score are safely saved.
+              </p>
+              <div class="pause-actions">
+                <button type="button" id="resume-btn" class="primary-cta">
+                  ▶ Resume Game
+                </button>
+                <button type="button" id="pause-restart-btn" class="secondary-btn">
+                  ↻ Restart Game
+                </button>
+                <button type="button" id="pause-home-btn" class="secondary-btn">
+                  Return to Home
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: FINAL RESULTS ==================== -->
+      <section id="view-results" class="view" aria-labelledby="results-heading">
+        <div class="results-container">
+          <!-- Skill Level Showcase Banner -->
+          <div id="skill-badge-card" class="skill-badge-card">
+            <div id="skill-badge-emoji" class="skill-badge-emoji" aria-hidden="true">
+              🏆
+            </div>
+            <div class="skill-badge-info">
+              <div class="skill-kicker">Your Math Skill Level</div>
+              <h1 id="results-heading" class="skill-level-title">
+                Math Genius
+              </h1>
+              <p id="results-player-summary" class="skill-player-summary"></p>
+            </div>
+            <div class="skill-score-callout">
+              <span class="callout-label">Final Score</span>
+              <span id="result-final-score" class="callout-value">200</span>
+            </div>
+          </div>
+
+          <!-- Detailed Results Grid -->
+          <div class="results-metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Player Name</span>
+              <span id="res-player" class="metric-value">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Math Operation</span>
+              <span id="res-operation" class="metric-value">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Difficulty</span>
+              <span id="res-difficulty" class="metric-value">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Total Questions</span>
+              <span id="res-total" class="metric-value">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Correct Answers</span>
+              <span id="res-correct" class="metric-value text-success">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Wrong Answers</span>
+              <span id="res-wrong" class="metric-value text-danger">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Accuracy %</span>
+              <span id="res-accuracy" class="metric-value">0%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Average Time</span>
+              <span id="res-avg-time" class="metric-value">0.00s</span>
+            </div>
+          </div>
+
+          <!-- Newly Unlocked Achievements This Round -->
+          <div id="results-unlocked-section" class="results-unlocked" hidden>
+            <h2 class="section-heading">New Achievements Unlocked</h2>
+            <div id="results-unlocked-list" class="achievements-mini-grid"></div>
+          </div>
+
+          <!-- Results Action Buttons -->
+          <div class="results-actions">
+            <button type="button" id="play-again-btn" class="primary-cta">
+              ↻ Play Again
+            </button>
+            <button type="button" id="results-home-btn" class="secondary-btn large-btn">
+              Return to Home
+            </button>
+            <button type="button" id="results-stats-btn" class="secondary-btn large-btn">
+              Statistics
+            </button>
+            <button type="button" id="results-leaderboard-btn" class="secondary-btn large-btn">
+              Leaderboard
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: STATISTICS DASHBOARD ==================== -->
+      <section id="view-stats" class="view" aria-labelledby="stats-heading">
+        <div class="page-header-row">
+          <div>
+            <h1 id="stats-heading" class="page-title">Statistics Dashboard</h1>
+            <p class="page-subtitle">
+              Track your progress, streaks, and math level history saved on this device.
+            </p>
+          </div>
+          <button type="button" id="reset-stats-btn" class="secondary-btn danger-ghost">
+            🗑 Reset Statistics
+          </button>
+        </div>
+
+        <div class="stats-kpi-grid" id="stats-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Games Played</span>
+            <span id="stat-games-played" class="kpi-value">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Best Score</span>
+            <span id="stat-best-score" class="kpi-value text-accent">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Highest Accuracy</span>
+            <span id="stat-highest-accuracy" class="kpi-value text-success">0%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Favorite Operation</span>
+            <span id="stat-favorite-op" class="kpi-value">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Correct Answers</span>
+            <span id="stat-total-correct" class="kpi-value text-success">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Wrong Answers</span>
+            <span id="stat-total-wrong" class="kpi-value text-danger">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Longest Winning Streak</span>
+            <span id="stat-longest-streak" class="kpi-value">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Average Accuracy</span>
+            <span id="stat-avg-accuracy" class="kpi-value">0%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Average Score</span>
+            <span id="stat-avg-score" class="kpi-value">0</span>
+          </div>
+        </div>
+
+        <!-- Operation Accuracy Breakdown -->
+        <div class="panel-card">
+          <h2 class="section-heading">Accuracy by Math Operation</h2>
+          <div id="operation-breakdown" class="operation-breakdown"></div>
+        </div>
+
+        <!-- Math Level History -->
+        <div class="panel-card">
+          <h2 class="section-heading">Math Level History</h2>
+          <div id="history-empty" class="empty-state" hidden>
+            Play your first game to start building your Math Level History!
+          </div>
+          <div class="table-wrap" id="history-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Player</th>
+                  <th>Operation</th>
+                  <th>Difficulty</th>
+                  <th>Score</th>
+                  <th>Accuracy</th>
+                  <th>Math Level</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: LEADERBOARD ==================== -->
+      <section id="view-leaderboard" class="view" aria-labelledby="leaderboard-heading">
+        <div class="page-header-row">
+          <div>
+            <h1 id="leaderboard-heading" class="page-title">Top 20 Leaderboard</h1>
+            <p class="page-subtitle">
+              Highest local scores across all challenges, ranked by Score and Accuracy.
+            </p>
+          </div>
+          <div class="leaderboard-controls">
+            <div class="segmented-filter" id="leaderboard-filter" role="tablist" aria-label="Filter leaderboard by operation">
+              <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="filter-tab" data-filter="addition" role="tab" aria-selected="false">➕</button>
+              <button type="button" class="filter-tab" data-filter="subtraction" role="tab" aria-selected="false">➖</button>
+              <button type="button" class="filter-tab" data-filter="multiplication" role="tab" aria-selected="false">✖</button>
+              <button type="button" class="filter-tab" data-filter="division" role="tab" aria-selected="false">➗</button>
+              <button type="button" class="filter-tab" data-filter="mixed" role="tab" aria-selected="false">🎲</button>
+            </div>
+            <button type="button" id="clear-leaderboard-btn" class="secondary-btn danger-ghost">
+              🗑 Clear Leaderboard
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div id="leaderboard-empty" class="empty-state" hidden>
+            No scores recorded yet. Finish a challenge to claim the #1 spot!
+          </div>
+          <div class="table-wrap" id="leaderboard-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player Name</th>
+                  <th>Score</th>
+                  <th>Accuracy</th>
+                  <th>Operation</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: ACHIEVEMENTS ==================== -->
+      <section id="view-achievements" class="view" aria-labelledby="achievements-heading">
+        <div class="page-header-row">
+          <div>
+            <h1 id="achievements-heading" class="page-title">Special Achievements</h1>
+            <p class="page-subtitle">
+              Unlock trophies by mastering speed, accuracy, and every math operation.
+            </p>
+          </div>
+          <div id="achievements-summary" class="achievements-summary">0 / 20 Unlocked</div>
+        </div>
+
+        <!-- Overall Player Arithmetic Rank Card -->
+        <div id="career-rank-card" class="career-rank-card"></div>
+
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </section>
+    </main>
+
+    <!-- Custom Accessible Confirmation Modal (Replaces window.confirm) -->
+    <div
+      id="confirm-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+      hidden
+    >
+      <div class="modal-card">
+        <h2 id="confirm-title" class="modal-title">Confirm Action</h2>
+        <p id="confirm-message" class="modal-message"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-cancel-btn" class="secondary-btn">
+            Cancel
+          </button>
+          <button type="button" id="confirm-accept-btn" class="primary-cta danger-btn">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modular Vanilla ES6+ JavaScript -->
+    <script defer src="./js/audio.js"></script>
+    <script defer src="./js/confetti.js"></script>
+    <script defer src="./js/storage.js"></script>
+    <script defer src="./js/questions.js"></script>
+    <script defer src="./js/ui.js"></script>
+    <script defer src="./js/app.js"></script>
+  </body>
+</html>
